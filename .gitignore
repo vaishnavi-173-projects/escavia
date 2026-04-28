@@ -1,0 +1,21 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor folders
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# No node_modules (shouldn't exist but just in case)
+node_modules/
+
+# Agent/AI folders
+.agent/
+.agents/
+.claude/
+.claude-plugin/
+.gemini/
+.kiro/

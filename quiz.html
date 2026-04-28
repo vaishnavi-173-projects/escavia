@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESCAVIA — Challenge Active</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{--bg:#0a0a0a;--card:#141414;--green:#00ff88;--green-d:#00cc6a;--glow:rgba(0,255,136,.3);--white:#fff;--gray:#aaa;--muted:#666;--border:#222;--border-g:rgba(0,255,136,.2);--red:#ff4444;--font:'JetBrains Mono','Courier New',monospace;--fast:.2s ease;--norm:.3s ease}
+    html,body{width:100%;height:100%;overflow-x:hidden}
+    body{font-family:var(--font);background:var(--bg);color:var(--white);min-height:100vh;display:flex;flex-direction:column}
+    body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,136,.015) 2px,rgba(0,255,136,.015) 4px);pointer-events:none;z-index:1}
+    .header{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:.8rem 1.5rem;background:rgba(10,10,10,.95);border-bottom:1px solid var(--border-g);backdrop-filter:blur(10px)}
+    .header-left{display:flex;align-items:center;gap:1rem}
+    .logo{font-size:1.3rem;font-weight:800;letter-spacing:4px}
+    .logo span{color:var(--green);text-shadow:0 0 10px var(--glow)}
+    .team-badge{font-size:.7rem;color:var(--gray);background:var(--card);padding:.3rem .7rem;border-radius:6px;border:1px solid var(--border)}
+    .timer-box{text-align:center}
+    .timer-label{font-size:.55rem;letter-spacing:2px;color:var(--green);text-transform:uppercase}
+    .timer-value{font-size:1.6rem;font-weight:700;letter-spacing:3px;font-variant-numeric:tabular-nums}
+    .timer-value.warning{color:var(--red);animation:pulse 1s infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+    /* Progress strip */
+    .progress-strip{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.8rem 1.5rem;background:var(--card);border-bottom:1px solid var(--border);position:relative;z-index:2}
+    .prog-dot{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;cursor:pointer;border:1px solid var(--border);background:var(--bg);color:var(--muted);transition:all var(--fast)}
+    .prog-dot:hover{border-color:var(--green);color:var(--white)}
+    .prog-dot.active{border-color:var(--green);color:var(--green);background:rgba(0,255,136,.1);box-shadow:0 0 8px var(--glow)}
+    .prog-dot.solved{background:rgba(0,255,136,.15);color:var(--green);border-color:var(--green-d)}
+    .prog-label{font-size:.6rem;color:var(--muted);letter-spacing:1px;margin-left:.5rem}
+    /* Carousel */
+    .carousel-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:1.5rem;position:relative;z-index:2;overflow:hidden}
+    .q-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:2rem;width:100%;max-width:700px;position:relative;overflow:hidden;animation:fadeIn .3s ease}
+    .q-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--border);transition:background var(--norm)}
+    .q-card.solved{border-color:var(--green-d)}
+    .q-card.solved::before{background:var(--green)}
+    .q-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+    .q-num{display:flex;align-items:center;gap:.6rem}
+    .q-num-badge{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;border-radius:8px;background:rgba(0,255,136,.1);color:var(--green);border:1px solid var(--border-g)}
+    .q-cat{font-size:.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--gray)}
+    .q-badge{font-size:.6rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:.25rem .7rem;border-radius:4px}
+    .q-badge.unsolved{background:rgba(255,68,68,.1);color:var(--red);border:1px solid rgba(255,68,68,.2)}
+    .q-badge.done{background:rgba(0,255,136,.1);color:var(--green);border:1px solid var(--border-g)}
+    .q-title{font-size:1rem;font-weight:700;margin-bottom:.6rem}
+    .q-text{font-size:.78rem;color:var(--gray);line-height:1.7;margin-bottom:.8rem}
+    .q-code{background:#0d0d0d;border:1px solid var(--border);border-radius:8px;padding:.8rem 1rem;font-size:.75rem;line-height:1.6;color:var(--green);overflow-x:auto;margin-bottom:.8rem;white-space:pre-wrap;word-break:break-word}
+    .q-hint{font-size:.65rem;color:var(--muted);font-style:italic;margin-bottom:1rem}
+    .q-form{display:flex;gap:.6rem}
+    .q-input{flex:1;padding:.6rem .8rem;font-family:var(--font);font-size:.8rem;color:var(--white);background:var(--bg);border:1px solid var(--border);border-radius:8px;outline:none;transition:border var(--fast),box-shadow var(--fast)}
+    .q-input:focus{border-color:var(--green);box-shadow:0 0 0 2px var(--glow)}
+    .q-input:disabled{opacity:.5;cursor:not-allowed}
+    .q-submit{padding:.6rem 1.2rem;font-family:var(--font);font-size:.75rem;font-weight:600;color:var(--bg);background:var(--green);border:none;border-radius:8px;cursor:pointer;transition:all var(--fast)}
+    .q-submit:hover{background:#00ffaa;box-shadow:0 0 12px var(--glow)}
+    .q-submit:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+    .q-feedback{font-size:.7rem;margin-top:.5rem;min-height:1.2rem}
+    .q-feedback.error{color:var(--red)}
+    .q-feedback.success{color:var(--green)}
+    /* Nav */
+    .nav-bar{display:flex;justify-content:center;gap:1rem;padding:1rem;position:relative;z-index:2}
+    .nav-btn{padding:.6rem 1.5rem;font-family:var(--font);font-size:.7rem;font-weight:600;letter-spacing:1px;border:1px solid var(--border);background:var(--card);color:var(--gray);border-radius:8px;cursor:pointer;transition:all var(--fast);text-transform:uppercase}
+    .nav-btn:hover{border-color:var(--green);color:var(--white)}
+    .nav-btn:disabled{opacity:.3;cursor:not-allowed}
+    /* Animations */
+    @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+    .shake{animation:shake .4s ease}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    /* Final clue */
+    .final-clue{display:none;position:relative;z-index:2;max-width:700px;margin:0 auto;padding:0 1.5rem 1.5rem}
+    .final-clue.visible{display:block;animation:fadeInUp .6s ease}
+    .final-clue-box{background:var(--card);border:2px solid var(--green);border-radius:12px;padding:2rem;text-align:center;box-shadow:0 0 30px rgba(0,255,136,.1)}
+    .final-clue-icon{font-size:2.5rem;margin-bottom:.6rem}
+    .final-clue-title{font-size:1rem;font-weight:700;color:var(--green);letter-spacing:3px;text-transform:uppercase;margin-bottom:.4rem}
+    .final-clue-msg{font-size:1.4rem;font-weight:700;margin-bottom:1rem}
+    .btn-finish{padding:.8rem 2rem;font-family:var(--font);font-size:.8rem;font-weight:700;letter-spacing:2px;color:var(--bg);background:var(--green);border:none;border-radius:8px;cursor:pointer;transition:all var(--norm);text-transform:uppercase}
+    .btn-finish:hover{box-shadow:0 0 20px var(--glow);transform:translateY(-2px)}
+    /* Toast */
+    .toast-container{position:fixed;top:1rem;right:1rem;z-index:200;display:flex;flex-direction:column;gap:.5rem}
+    .toast{padding:.7rem 1rem;font-size:.7rem;border-radius:8px;background:var(--card);border:1px solid var(--border);color:var(--white);animation:slideIn .3s ease;max-width:320px}
+    .toast.warn{border-color:rgba(255,170,0,.3);color:#ffaa00}
+    .toast.error{border-color:rgba(255,68,68,.3);color:var(--red)}
+    @keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+    @keyframes slideOut{from{opacity:1}to{transform:translateX(100%);opacity:0}}
+    /* Overlays */
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.92);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;z-index:300;flex-direction:column;text-align:center;padding:2rem}
+    .overlay.hidden{display:none}
+    .overlay-icon{font-size:3rem;margin-bottom:1rem}
+    .overlay-title{font-size:1.3rem;font-weight:700;letter-spacing:2px;margin-bottom:.5rem}
+    .overlay-title.red{color:var(--red)}
+    .overlay-title.yellow{color:#ffaa00}
+    .overlay-desc{font-size:.8rem;color:var(--gray);margin-bottom:1.5rem;max-width:400px;line-height:1.6}
+    .overlay-btn{padding:.7rem 1.8rem;font-family:var(--font);font-size:.75rem;font-weight:600;letter-spacing:1px;color:var(--bg);background:var(--green);border:none;border-radius:8px;cursor:pointer;transition:all var(--fast);text-transform:uppercase}
+    .overlay-btn:hover{box-shadow:0 0 15px var(--glow)}
+    .overlay-counter{font-size:.7rem;color:var(--muted);margin-top:1rem}
+    /* Error state */
+    .error-box{position:relative;z-index:2;max-width:500px;margin:auto;padding:2rem;text-align:center}
+    .error-box h2{color:var(--red);font-size:1rem;margin-bottom:.5rem}
+    .error-box p{color:var(--gray);font-size:.8rem;margin-bottom:1rem}
+    .error-box a{color:var(--green);font-size:.75rem}
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">ESCA<span>VIA</span></div>
+      <div class="team-badge">👥 <span id="teamNameDisplay">—</span></div>
+    </div>
+    <div class="timer-box">
+      <div class="timer-label">⏱ Time Left</div>
+      <div class="timer-value" id="timerDisplay">--:--</div>
+    </div>
+  </header>
+  <div class="progress-strip" id="progressStrip"></div>
+  <div class="carousel-wrap"><div id="cardContainer"></div></div>
+  <div class="nav-bar">
+    <button class="nav-btn" id="prevBtn" disabled>← Previous</button>
+    <button class="nav-btn" id="nextBtn">Skip →</button>
+  </div>
+  <div class="final-clue" id="finalClue">
+    <div class="final-clue-box">
+      <div class="final-clue-icon">🔓</div>
+      <div class="final-clue-title">Final Clue Unlocked</div>
+      <div class="final-clue-msg" id="finalClueMsg"></div>
+      <button class="btn-finish" id="finishBtn">🏁 Finish Challenge</button>
+    </div>
+  </div>
+  <div class="toast-container" id="toastContainer"></div>
+  <div class="overlay" id="fullscreenPrompt">
+    <div class="overlay-icon">🖥️</div>
+    <div class="overlay-title">Fullscreen Required</div>
+    <div class="overlay-desc">This challenge requires fullscreen mode. Anti-cheat monitoring will be active.</div>
+    <button class="overlay-btn" id="enterFullscreenBtn">Enter Fullscreen & Start</button>
+  </div>
+  <div class="overlay hidden" id="violationOverlay">
+    <div class="overlay-icon">⚠️</div>
+    <div class="overlay-title yellow" id="violationTitle">Violation Detected</div>
+    <div class="overlay-desc" id="violationDesc"></div>
+    <button class="overlay-btn" id="violationDismissBtn">I'm Back</button>
+  </div>
+  <div class="overlay hidden" id="terminationOverlay">
+    <div class="overlay-icon">🚫</div>
+    <div class="overlay-title red">Challenge Terminated</div>
+    <div class="overlay-desc">Too many violations detected. Your session has been ended.</div>
+    <div class="overlay-counter" id="terminationCounter">Redirecting in 5 seconds...</div>
+  </div>
+  <div class="overlay hidden" id="timeUpOverlay">
+    <div class="overlay-icon">⏰</div>
+    <div class="overlay-title red">Time's Up!</div>
+    <div class="overlay-desc" id="timeUpDesc">Your team ran out of time.</div>
+    <button class="overlay-btn" id="timeUpResultBtn">View Results</button>
+  </div>
+  <div id="errorBox" style="display:none" class="error-box">
+    <h2>⚠ Session Error</h2>
+    <p id="errorMsg">Session not found.</p>
+    <a href="index.html">← Start Again</a>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="quiz.js"></script>
+</body>
+</html>

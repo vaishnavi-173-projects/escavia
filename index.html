@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ESCAVIA — Escape Coding Challenge. Enter if you dare.">
+  <title>ESCAVIA — Enter If You Dare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{--bg:#0a0a0a;--bg2:#111;--card:#141414;--green:#00ff88;--green-d:#00cc6a;--glow:rgba(0,255,136,.3);--glow-s:rgba(0,255,136,.6);--white:#fff;--gray:#aaa;--muted:#666;--border:#222;--border-g:rgba(0,255,136,.2);--red:#ff4444;--font:'JetBrains Mono','Courier New',monospace;--fast:.2s ease;--norm:.3s ease}
+    html,body{width:100%;height:100%;overflow-x:hidden}
+    body{font-family:var(--font);background:var(--bg);color:var(--white);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;position:relative}
+    body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,136,.015) 2px,rgba(0,255,136,.015) 4px);pointer-events:none;z-index:1}
+
+    .matrix-bg{position:fixed;inset:0;overflow:hidden;z-index:0;opacity:.06}
+    .matrix-column{position:absolute;top:-100%;font-size:14px;font-family:var(--font);color:var(--green);writing-mode:vertical-rl;white-space:nowrap;animation:matrixFall linear infinite}
+    @keyframes matrixFall{0%{transform:translateY(-100%)}100%{transform:translateY(200vh)}}
+
+    .main-container{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;width:100%;max-width:600px}
+    .presenter{font-size:.65rem;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--green);margin-bottom:.5rem;opacity:0;animation:fadeInUp .6s .2s forwards}
+    .title{font-size:4rem;font-weight:800;letter-spacing:8px;text-transform:uppercase;line-height:1;margin-bottom:.3rem;opacity:0;animation:fadeInUp .6s .4s forwards}
+    .title .hl{color:var(--green);text-shadow:0 0 10px var(--glow),0 0 30px var(--glow),0 0 60px rgba(0,255,136,.15)}
+    .subtitle{font-size:.85rem;font-weight:300;letter-spacing:6px;text-transform:uppercase;color:var(--gray);margin-bottom:.3rem;opacity:0;animation:fadeInUp .6s .5s forwards}
+    .tagline{font-size:.7rem;font-weight:400;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:2.5rem;opacity:0;animation:fadeInUp .6s .6s forwards}
+
+    .entry-form{width:100%;max-width:420px;background:var(--card);border:1px solid var(--border-g);border-radius:12px;padding:2rem;opacity:0;animation:fadeInUp .6s .8s forwards;position:relative;overflow:hidden}
+    .entry-form::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--green),transparent)}
+    .form-label{display:block;font-size:.7rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin-bottom:.5rem}
+    .form-input{width:100%;padding:.85rem 1rem;font-family:var(--font);font-size:.95rem;color:var(--white);background:var(--bg);border:1px solid var(--border);border-radius:8px;outline:none;transition:border-color var(--fast),box-shadow var(--fast)}
+    .form-input:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--glow),0 0 20px rgba(0,255,136,.1)}
+    .form-input::placeholder{color:var(--muted);font-size:.85rem}
+    .form-error{font-size:.75rem;color:var(--red);margin-top:.4rem;min-height:1.2rem;display:block}
+    .form-info{display:flex;align-items:center;gap:.5rem;font-size:.7rem;color:var(--muted);margin-top:.8rem;margin-bottom:1.5rem}
+    .form-info .icon{color:var(--green-d);font-size:.9rem}
+
+    .btn-primary{width:100%;padding:.9rem;font-family:var(--font);font-size:.85rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--bg);background:var(--green);border:none;border-radius:8px;cursor:pointer;transition:all var(--norm);position:relative;overflow:hidden}
+    .btn-primary:hover{background:#00ffaa;box-shadow:0 0 20px var(--glow),0 0 40px rgba(0,255,136,.15);transform:translateY(-1px)}
+    .btn-primary:active{transform:translateY(0)}
+    .btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+    .btn-primary .spinner{display:none;width:16px;height:16px;border:2px solid transparent;border-top-color:var(--bg);border-radius:50%;animation:spin .8s linear infinite;margin-right:.5rem}
+    .btn-primary.loading .spinner{display:inline-block}
+    .btn-primary.loading .btn-text{opacity:.7}
+
+    .connection-status{display:flex;align-items:center;font-size:.65rem;color:var(--muted);margin-top:.6rem}
+    .status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;animation:pulse 2s infinite}
+    .status-dot.ok{background:var(--green);box-shadow:0 0 6px var(--glow)}
+    .status-dot.err{background:var(--red);box-shadow:0 0 6px rgba(255,68,68,.4);animation:none}
+
+    .footer{position:fixed;bottom:1rem;text-align:center;z-index:2;font-size:.6rem;color:var(--muted);letter-spacing:2px}
+
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+    @media(max-width:640px){.title{font-size:2.5rem;letter-spacing:4px}.subtitle{font-size:.7rem;letter-spacing:3px}.entry-form{padding:1.5rem}}
+  </style>
+</head>
+<body>
+  <div class="matrix-bg" id="matrixBg" aria-hidden="true"></div>
+
+  <main class="main-container">
+    <span class="presenter">.ROOT PRESENTS</span>
+    <h1 class="title">ESCA<span class="hl">VIA</span></h1>
+    <p class="subtitle">Enter If You Dare.</p>
+    <p class="tagline">Escape Coding Challenge</p>
+
+    <form class="entry-form" id="entryForm" autocomplete="off">
+      <label class="form-label" for="teamName">👥 Team Name</label>
+      <input type="text" id="teamName" class="form-input" placeholder="Enter your team name..." required minlength="2" maxlength="50" autofocus>
+      <span class="form-error" id="teamError"></span>
+      <div class="form-info">
+        <span class="icon">🔒</span>
+        <span>This challenge runs in fullscreen with anti-cheat monitoring.</span>
+      </div>
+      <button type="submit" class="btn-primary" id="startBtn">
+        <span class="spinner"></span>
+        <span class="btn-text">▶ Start Challenge</span>
+      </button>
+      <div class="connection-status" id="connStatus">
+        <span class="status-dot err" id="statusDot"></span>
+        <span id="statusText">Checking connection...</span>
+      </div>
+    </form>
+  </main>
+
+  <footer class="footer">ESCAVIA — Escape Coding Challenge</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script>
+    // === DOM ===
+    const entryForm = document.getElementById('entryForm');
+    const teamNameInput = document.getElementById('teamName');
+    const teamError = document.getElementById('teamError');
+    const startBtn = document.getElementById('startBtn');
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+
+    // === Matrix Rain ===
+    (function generateMatrix() {
+      const c = document.getElementById('matrixBg');
+      const chars = '01アイウエオカキクケコ{}[]<>/=+*&#';
+      const cols = Math.floor(window.innerWidth / 25);
+      for (let i = 0; i < cols; i++) {
+        const col = document.createElement('div');
+        col.className = 'matrix-column';
+        col.style.left = (i / cols * 100) + '%';
+        col.style.animationDuration = (8 + Math.random() * 12) + 's';
+        col.style.animationDelay = (Math.random() * 5) + 's';
+        col.style.fontSize = (10 + Math.random() * 6) + 'px';
+        col.style.opacity = 0.3 + Math.random() * 0.7;
+        let t = '';
+        for (let j = 0; j < 20 + Math.floor(Math.random() * 30); j++)
+          t += chars.charAt(Math.floor(Math.random() * chars.length));
+        col.textContent = t;
+        c.appendChild(col);
+      }
+    })();
+
+    // === Connection Check ===
+    async function checkConnection() {
+      const db = initSupabase();
+      if (!db) {
+        statusDot.className = 'status-dot err';
+        statusText.textContent = 'Supabase init failed';
+        return false;
+      }
+      try {
+        const { error } = await db.from('teams').select('id').limit(1);
+        if (error) throw error;
+        statusDot.className = 'status-dot ok';
+        statusText.textContent = 'Connected to Supabase';
+        return true;
+      } catch (err) {
+        console.error('[ESCAVIA] Connection check:', err);
+        statusDot.className = 'status-dot err';
+        statusText.textContent = 'Connection failed — check Supabase setup';
+        return false;
+      }
+    }
+
+    // === Form Submit ===
+    entryForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      teamError.textContent = '';
+      const name = teamNameInput.value.trim();
+      if (!name || name.length < 2) {
+        teamError.textContent = 'Team name must be at least 2 characters.';
+        teamNameInput.focus();
+        return;
+      }
+      const db = initSupabase();
+      if (!db) { teamError.textContent = 'Database not connected.'; return; }
+
+      startBtn.classList.add('loading');
+      startBtn.disabled = true;
+      const btnText = startBtn.querySelector('.btn-text');
+      const originalText = btnText.textContent;
+      btnText.textContent = ' Creating your session...';
+      // Auto-assign set based on count
+      let assignedSet = "A";
+      try {
+        const { count, error: countErr } = await db
+          .from('teams')
+          .select('*', { count: 'exact', head: true });
+        if (!countErr && count !== null) {
+          assignedSet = SET_KEYS[count % SET_KEYS.length];
+        }
+      } catch (e) {
+        // Count query failed, defaulting to set A silently
+      }
+
+      try {
+        const { data, error } = await db
+          .from('teams')
+          .insert({ 
+            team_name: name, 
+            start_time: new Date().toISOString(), 
+            solved: Array(ESCAVIA_CONFIG.questionCount).fill(false), 
+            completed: false, 
+            violations: 0,
+            question_set: assignedSet 
+          })
+          .select()
+          .single();
+        if (error) throw error;
+        setTeamId(data.id);
+        window.location.href = 'quiz.html';
+      } catch (err) {
+        console.error('[ESCAVIA] Insert failed:', err);
+        teamError.textContent = 'Could not start challenge: ' + (err.message || 'Unknown error');
+        startBtn.classList.remove('loading');
+        startBtn.disabled = false;
+        btnText.textContent = originalText;
+      }
+    });
+
+    // === Init ===
+    (async function init() {
+      await checkConnection();
+      // If active challenge exists, resume it
+      const tid = getTeamId();
+      if (tid) {
+        const db = initSupabase();
+        if (db) {
+          try {
+            const { data } = await db.from('teams').select('completed').eq('id', tid).single();
+            if (data && !data.completed) { window.location.href = 'quiz.html'; return; }
+          } catch (_) { clearTeamId(); }
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESCAVIA — Results</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    :root{--bg:#0a0a0a;--card:#141414;--green:#00ff88;--green-d:#00cc6a;--glow:rgba(0,255,136,.3);--white:#fff;--gray:#aaa;--muted:#666;--border:#222;--border-g:rgba(0,255,136,.2);--red:#ff4444;--font:'JetBrains Mono','Courier New',monospace}
+    html,body{width:100%;height:100%;overflow-x:hidden}
+    body{font-family:var(--font);background:var(--bg);color:var(--white);min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;position:relative}
+    body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,136,.015) 2px,rgba(0,255,136,.015) 4px);pointer-events:none;z-index:1}
+    .result-container{position:relative;z-index:2;width:90%;max-width:550px;text-align:center;padding:2rem}
+    .presenter{font-size:.6rem;font-weight:700;letter-spacing:4px;color:var(--green);margin-bottom:.4rem;text-transform:uppercase;opacity:0;animation:fadeUp .5s .1s forwards}
+    .logo{font-size:2.5rem;font-weight:800;letter-spacing:6px;margin-bottom:.3rem;opacity:0;animation:fadeUp .5s .2s forwards}
+    .logo span{color:var(--green);text-shadow:0 0 10px var(--glow),0 0 30px var(--glow)}
+    .completion-icon{font-size:3rem;margin:1.5rem 0 .5rem;opacity:0;animation:fadeUp .5s .3s forwards}
+    .completion-title{font-size:1.4rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:2rem;opacity:0;animation:fadeUp .5s .4s forwards}
+    .completion-title.success{color:var(--green);text-shadow:0 0 15px var(--glow)}
+    .completion-title.terminated{color:var(--red)}
+    .completion-title.timeout{color:#ffaa00}
+    .stats-card{background:var(--card);border:1px solid var(--border-g);border-radius:14px;padding:2rem;text-align:left;margin-bottom:1.5rem;opacity:0;animation:fadeUp .5s .5s forwards;position:relative;overflow:hidden}
+    .stats-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--green),transparent)}
+    .stat-row{display:flex;justify-content:space-between;align-items:center;padding:.7rem 0;border-bottom:1px solid rgba(255,255,255,.05)}
+    .stat-row:last-child{border-bottom:none}
+    .stat-label{font-size:.7rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray)}
+    .stat-value{font-size:.85rem;font-weight:600;color:var(--white)}
+    .stat-value.green{color:var(--green)}
+    .stat-value.red{color:var(--red)}
+    .stat-value.big{font-size:1.1rem;font-variant-numeric:tabular-nums}
+    .btn-again{display:inline-block;padding:.8rem 2rem;font-family:var(--font);font-size:.8rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--bg);background:var(--green);border:none;border-radius:8px;cursor:pointer;transition:all .3s ease;opacity:0;animation:fadeUp .5s .7s forwards}
+    .btn-again:hover{box-shadow:0 0 20px var(--glow);transform:translateY(-2px)}
+    .footer{position:fixed;bottom:1rem;font-size:.6rem;color:var(--muted);letter-spacing:2px;z-index:2}
+    .error-banner{position:relative;z-index:2;background:rgba(255,68,68,.1);border:1px solid rgba(255,68,68,.3);color:var(--red);padding:.8rem 1.2rem;border-radius:8px;font-size:.75rem;margin-bottom:1rem;text-align:center}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+    .confetti-container{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+    .confetti{position:absolute;width:8px;height:8px;opacity:.7;animation:confettiFall linear forwards}
+    @keyframes confettiFall{0%{transform:translateY(-10vh) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+  </style>
+</head>
+<body>
+  <div class="confetti-container" id="confettiContainer"></div>
+  <div class="result-container">
+    <div class="presenter">.ROOT PRESENTS</div>
+    <div class="logo">ESCA<span>VIA</span></div>
+    <div class="completion-icon" id="completionIcon">🎉</div>
+    <div class="completion-title success" id="completionTitle">Challenge Complete!</div>
+    <div id="errorBanner" class="error-banner" style="display:none"></div>
+    <div class="stats-card" id="statsCard" style="display:none">
+      <div class="stat-row"><span class="stat-label">👥 Team Name</span><span class="stat-value green" id="rTeamName">—</span></div>
+      <div class="stat-row"><span class="stat-label">⏱ Total Time</span><span class="stat-value big" id="rTime">—</span></div>
+      <div class="stat-row"><span class="stat-label">✅ Questions Solved</span><span class="stat-value green" id="rSolved">—</span></div>
+      <div class="stat-row"><span class="stat-label">⚠️ Violations</span><span class="stat-value" id="rViolations">—</span></div>
+      <div class="stat-row"><span class="stat-label">📊 Status</span><span class="stat-value green" id="rStatus">—</span></div>
+    </div>
+    <button class="btn-again" id="playAgainBtn">🔄 Play Again</button>
+  </div>
+  <footer class="footer">ESCAVIA — Escape Coding Challenge</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script>
+  (function(){
+    function spawnConfetti(){
+      const c=document.getElementById('confettiContainer');
+      const colors=['#00ff88','#00cc6a','#fff','#00e5ff','#88ff00'];
+      for(let i=0;i<60;i++){
+        const p=document.createElement('div');p.className='confetti';
+        p.style.left=Math.random()*100+'%';
+        p.style.background=colors[Math.floor(Math.random()*colors.length)];
+        p.style.width=(4+Math.random()*8)+'px';p.style.height=(4+Math.random()*8)+'px';
+        p.style.borderRadius=Math.random()>.5?'50%':'2px';
+        p.style.animationDuration=(2+Math.random()*3)+'s';
+        p.style.animationDelay=(Math.random()*2)+'s';
+        c.appendChild(p);
+      }
+    }
+    function showError(msg){
+      const b=document.getElementById('errorBanner');
+      b.textContent=msg;b.style.display='block';
+    }
+
+    async function init(){
+      const teamId=getTeamId();
+      if(!teamId){window.location.href='index.html';return;}
+
+      const db=initSupabase();
+      if(!db){showError('Cannot connect to database.');return;}
+
+      // Connection check
+      try{
+        const{error:pe}=await db.from('teams').select('id').limit(1);
+        if(pe)throw pe;
+      }catch(e){showError('⚠ Cannot connect to database. Check your internet.');return;}
+
+      try{
+        const{data,error}=await db.from('teams').select('*').eq('id',teamId).single();
+        if(error||!data)throw error||new Error('Not found');
+        if(!data.completed){window.location.href='quiz.html';return;}
+
+        // Show stats card
+        document.getElementById('statsCard').style.display='block';
+        document.getElementById('rTeamName').textContent=data.team_name;
+
+        const solvedCount=data.solved?data.solved.filter(Boolean).length:0;
+        const total=8;
+        document.getElementById('rSolved').textContent=solvedCount+' / 8';
+
+        const violations=data.violations||0;
+        const vEl=document.getElementById('rViolations');
+        vEl.textContent=violations;
+        vEl.className=violations>0?'stat-value red':'stat-value green';
+
+        if(data.start_time&&data.end_time){
+          document.getElementById('rTime').textContent=formatDuration(data.start_time,data.end_time);
+        }else{document.getElementById('rTime').textContent='N/A';}
+
+        // Determine outcome
+        const wasTerminated=violations>=ESCAVIA_CONFIG.maxViolations;
+        const allSolved=solvedCount===total;
+        const sEl=document.getElementById('rStatus');
+        const tEl=document.getElementById('completionTitle');
+        const iEl=document.getElementById('completionIcon');
+
+        if(wasTerminated){
+          sEl.textContent='Terminated';sEl.className='stat-value red';
+          tEl.textContent='Challenge Terminated';tEl.className='completion-title terminated';
+          iEl.textContent='🚫';
+        }else if(allSolved){
+          sEl.textContent='You Escaped!';sEl.className='stat-value green';
+          tEl.textContent='🎉 Challenge Complete!';tEl.className='completion-title success';
+          spawnConfetti();
+        }else{
+          sEl.textContent="Time's Up";sEl.className='stat-value red';
+          tEl.textContent="⏰ Time's Up!";tEl.className='completion-title timeout';
+          iEl.textContent='⏰';
+        }
+      }catch(e){
+        console.error(e);showError('Failed to load results. Session may have expired.');
+      }
+    }
+
+    document.getElementById('playAgainBtn').addEventListener('click',()=>{
+      clearTeamId();window.location.href='index.html';
+    });
+    init();
+  })();
+  </script>
+</body>
+</html>
